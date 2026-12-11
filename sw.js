@@ -1,0 +1,9 @@
+const V='thai-v1';
+const CORE=['./','index.html','manifest.json'];
+const IMGS=["img/icon-180.png", "img/icon-192.png", "img/icon-512.png", "img/n1.jpg", "img/n10.jpg", "img/n11.jpg", "img/n12.jpg", "img/n13.jpg", "img/n15.jpg", "img/n16.jpg", "img/n17.jpg", "img/n18.jpg", "img/n19.jpg", "img/n2.jpg", "img/n21.jpg", "img/n22.jpg", "img/n3.jpg", "img/n4.jpg", "img/n5.jpg", "img/n6.jpg", "img/n7.jpg", "img/n8.jpg", "img/n9.jpg", "img/og.jpg", "img/p0.jpg", "img/p1.jpg", "img/p11.jpg", "img/p12.jpg", "img/p13.jpg", "img/p14.jpg", "img/p15.jpg", "img/p16.jpg", "img/p17.jpg", "img/p18.jpg", "img/p19.jpg", "img/p2.jpg", "img/p21.jpg", "img/p3.jpg", "img/p4.jpg", "img/p6.jpg", "img/p7.jpg", "img/p8.jpg", "img/p9.jpg", "img/tp0.jpg", "img/tp1.jpg", "img/tp11.jpg", "img/tp12.jpg", "img/tp13.jpg", "img/tp14.jpg", "img/tp15.jpg", "img/tp16.jpg", "img/tp17.jpg", "img/tp18.jpg", "img/tp19.jpg", "img/tp2.jpg", "img/tp21.jpg", "img/tp3.jpg", "img/tp4.jpg", "img/tp6.jpg", "img/tp7.jpg", "img/tp8.jpg", "img/tp9.jpg"];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE).then(()=>Promise.allSettled(IMGS.map(u=>c.add(u))))));self.skipWaiting()});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;
+ if(u.origin!==location.origin)return;
+ if(e.request.mode==='navigate'||u.pathname.endsWith('.html')||u.pathname.endsWith('/')){e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(V).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('index.html'))));return}
+ e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(n=>{const cp=n.clone();caches.open(V).then(c=>c.put(e.request,cp));return n})))});
